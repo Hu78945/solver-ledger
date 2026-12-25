@@ -1,0 +1,30 @@
+sources:
+  - name: raw
+    description: Rows exactly as recorded from the RPC node and the order book API, one ClickHouse partition per 50 blocks.
+    schema: "{{ env_var('SOLVER_LEDGER_DB', 'ledger') }}_raw"
+    tables:
+      - name: blocks
+        columns:
+          - { name: number, data_tests: [unique] }
+      - name: txs
+        description: Every transaction in the range, including failed ones, with its receipt status.
+        columns:
+          - { name: hash, data_tests: [unique] }
+      - name: trade_logs
+        description: Trade events from eth_getLogs.
+        columns:
+          - name: contract
+            data_tests: [accepted_values: { arguments: { values: ["0x9008d19f58aabd9ed0d60971565aa8510560ab41"] } }]
+      - name: settlement_logs
+        description: Settlement events from eth_getLogs.
+        columns:
+          - name: contract
+            data_tests: [accepted_values: { arguments: { values: ["0x9008d19f58aabd9ed0d60971565aa8510560ab41"] } }]
+      - name: auctions
+        description: Sampled solver competitions.
+        columns:
+          - { name: auction_id, data_tests: [unique] }
+      - { name: solutions, description: Every solution in the sampled competitions. }
+      - { name: solution_orders, description: Orders and bid amounts of the winning solutions. }
+      - { name: prices, description: "Auction prices in wei per 1e18 token atoms, for tokens in winning solutions." }
+      - { name: api_trades, description: The order book API's record of trades in the range. }

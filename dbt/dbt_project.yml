@@ -1,0 +1,18 @@
+name: solver_ledger
+version: "0.1.0"
+profile: solver_ledger
+model-paths: [models]
+test-paths: [tests]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # An empty self-transfer this many blocks after the deadline, or fewer, counts as a cancellation. See the README for how
+  # often settled solutions match by chance at 1 and at 2.
+  lookahead_blocks: 1
+
+models:
+  solver_ledger:
+    staging: { +materialized: view }
+    marts: { +materialized: table }

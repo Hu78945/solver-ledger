@@ -1,0 +1,26 @@
+models:
+  - name: settlements
+    description: One row per successful settlement transaction, with its auction where that can be determined.
+    columns:
+      - { name: tx_hash, data_tests: [unique, not_null] }
+      - { name: sender, data_tests: [not_null] }
+  - name: trades
+    description: One row per on-chain trade, with the winning solver, bid and value when the auction was sampled.
+  - name: reconciliation
+    description: Chain log, API trade record and auction bid side by side, one row per trade.
+    columns:
+      - { name: api_status, data_tests: [not_null] }
+  - name: winning_solutions
+    description: One row per winning solution of a sampled auction, with its outcome and the evidence for it.
+    columns:
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [settled, settled_late, partly_settled, reverted, cancelled, unknown, unknown_range_ends]
+  - name: solver_ledger
+    description: Per-solver activity over the sampled auctions. Not a reward calculation.
+    columns:
+      - { name: solver, data_tests: [unique, not_null] }
+  - name: builder_outcomes
+    description: Settlement of winning solutions by the builder tag of their deadline block.

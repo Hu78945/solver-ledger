@@ -25,6 +25,11 @@ def parts() -> list[int]:
     return list(range(first, last + 1, PART_SIZE))
 
 
+def printable(hex_data: str) -> str:
+    """Printable ASCII of a block's extra data. Builders and clients write free text there; nothing verifies it."""
+    return "".join(chr(c) if 32 <= c < 127 else " " for c in bytes.fromhex(hex_data[2:])).strip()
+
+
 def chain_rows(part: int) -> dict[str, list[dict]]:
     out = {"blocks": [], "txs": [], "trade_logs": [], "settlement_logs": []}
     for number in range(part, part + PART_SIZE):
@@ -37,7 +42,7 @@ def chain_rows(part: int) -> dict[str, list[dict]]:
                 "parent_hash": b["parentHash"],
                 "timestamp": int(b["timestamp"], 16),
                 "fee_recipient": b["miner"],
-                "builder_tag": bytes.fromhex(b["extraData"][2:]).decode("ascii", "replace"),  # free text, unverified
+                "builder_tag": printable(b["extraData"]),
             }
         )
         for i, t in enumerate(b["transactions"]):

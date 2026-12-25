@@ -10,8 +10,8 @@ MEANING = {
     "cancelled": "Did not settle: consistent with a cancelled submission. No settlement was mined, and right after the "
     "deadline an account of this solver mined an empty transfer to itself, which is how a pending transaction is "
     "replaced. Whether it was this auction's submission cannot be proven from public data.",
-    "unknown": "Did not settle, reason unknown: no settlement was found, and no failed or cancelling transaction that can "
-    "be tied to it. A transaction that was never sent, or was sent privately and never included, leaves no public trace.",
+    "unknown": "Did not settle, reason unknown: no settlement was found, and no failed or cancelling transaction that "
+    "can be tied to it. A transaction that was never sent, or never included, leaves no public trace.",
     "unknown_range_ends": "Unknown: the recorded blocks end before the window after its deadline does.",
 }
 

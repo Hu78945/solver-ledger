@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DAGSTER_DISABLE_TELEMETRY: "1"
+    services:
+      clickhouse:
+        image: clickhouse/clickhouse-server:25.8
+        ports: ["18123:8123"]
+        env:
+          CLICKHOUSE_USER: ledger
+          CLICKHOUSE_PASSWORD: ledger # throwaway service container
+        options: >-
+          --health-cmd "clickhouse-client --user ledger --password ledger --query 'SELECT 1'"
+          --health-interval 2s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: make install
+      # Everything below runs on fixtures/ with SOLVER_LEDGER_OFFLINE=1: a request to CoW or an RPC node is an error.
+      - name: Lint, unit tests, integration tests against ClickHouse
+        run: make test
+      - name: Dagster ingest + dbt build on the recorded fixture
+        run: make run-fixture
+      - name: Fault benchmark (fails on any false alarm)
+        run: make faults-fixture

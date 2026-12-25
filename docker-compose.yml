@@ -7,7 +7,6 @@ services:
     environment:
       CLICKHOUSE_USER: ledger
       CLICKHOUSE_PASSWORD: ledger # local throwaway database, bound to loopback
-      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     healthcheck:
       test: ["CMD", "clickhouse-client", "--user", "ledger", "--password", "ledger", "--query", "SELECT 1"]
       interval: 2s

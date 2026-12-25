@@ -1,5 +1,7 @@
 -- One row per solver over the sampled auctions. Activity and observed costs only: this is not a reward calculation.
--- unsettled_score_wei is not a loss: an order that fails in one auction is usually bid on, and scored, again in the next.
+-- unsettled_score_wei is not lost trading value: such an order often trades in a later auction. For the solver, though, a
+-- missed score lowers its reward and can lead to a penalty, which is not calculated here.
+-- gas_cost_wei covers settled solutions only, not failed or cancelling transactions.
 with
 
 outcomes as (

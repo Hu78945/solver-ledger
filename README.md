@@ -6,7 +6,8 @@ models them with **dbt**, compares the two sources trade by trade, and explains 
 far as the evidence goes. A fault-injection benchmark measures which kinds of bad data the checks catch.
 
 This is an independent learning project. It is not affiliated with CoW DAO, not production software, and it does **not**
-reproduce official solver rewards: those need inputs that are not public.
+reproduce official solver rewards. Scores and reference scores are public, but full payouts also need inputs that are not,
+and no reward or penalty is calculated here.
 
 ```mermaid
 flowchart LR
@@ -57,7 +58,7 @@ The numbers come from `make run` and `make faults`; the queries are under [Repro
 | Loaded | 192,812 transactions, 1,390 settlements, 1,487 on-chain trades, 279 auctions with 6,966 solutions |
 | Chain vs API trade records | **1,487 of 1,487 exact**: same order, addresses and amounts, to the last token atom |
 | Chain vs the winning bid, sampled auctions | **475 of 475 exact**. The other 1,012 trades have no bid to compare: 956 are from unsampled auctions, 56 have no known auction |
-| Transaction linked to its auction two ways (calldata, API) | 427 of 427 agree |
+| Transaction linked to its auction two ways (calldata, API) | 427 of 427 agree (a decoder check, see below) |
 | Winning solutions that settled | 450 of 763, one of them a block late |
 | Second run over the same data | 0 rows changed (`test_rerunning_everything_changes_no_row`, on the fixture) |
 | Injected faults caught | **80 of 95 runs**: 16 of 19 fault types every time, 3 types never ([table](#fault-injection)) |
@@ -65,7 +66,10 @@ The numbers come from `make run` and `make faults`; the queries are under [Repro
 
 **Read the first match with care.** The API builds its trade records from the same events, so a perfect match shows that
 neither pipeline lost or changed a trade. It is not independent proof of the amounts. The bid comparison says more: a
-bid is made before the trade executes. It still comes from the same API.
+bid is made before the trade executes. It still comes from the same API, and CoW's rules require a solution to execute as
+bid, so an exact match is what should happen. The two auction links are not independent either: CoW's
+[autopilot](https://github.com/cowprotocol/services/blob/main/crates/autopilot/src/domain/settlement/transaction/mod.rs)
+reads the auction id from the same last 8 bytes of calldata, so their agreement shows that this decoder matches CoW's.
 
 ### Why did 313 winning solutions not settle?
 
@@ -73,7 +77,7 @@ bid is made before the trade executes. It still comes from the same API.
 |---|---|---|
 | `settled` | 449 | The solution's orders traded in a transaction carrying this auction's id, by the deadline block |
 | `settled_late` | 1 | The same, one block after the deadline |
-| `reverted` | 9 | A settlement transaction for this auction was mined and failed |
+| `reverted` | 9 | A settlement transaction for this auction was mined and failed. In 5 of the 9 it was mined a block after the deadline, so the solution had already missed it |
 | `cancelled` | 66 | One block after the deadline, an account of the solver mined an empty transfer to itself |
 | `unknown` | 238 | None of the above, or evidence that fits several solutions |
 
@@ -206,6 +210,7 @@ The faults and the tests have the same author, so this measures cover against kn
   no solutions, which would explain them, but this was not verified.
 - **Unattributed settlements:** 79 of 1,390 settlements have calldata this decoder cannot read. The API link recovers 23;
   56 stay without an auction. A failed transaction of that kind would be reported as `unknown`.
+- **Partial costs:** `gas_cost_wei` in the ledger covers settled solutions only, not failed or cancelling transactions.
 - **Not verified:** why a mined transaction failed, whether a cancellation belonged to a given auction, builder labels,
   the API's scores and prices, and anything about solver intent.
 - **Not run:** the Dagster UI and schedules were not part of the tests. The jobs run in one process, because the request

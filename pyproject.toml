@@ -1,0 +1,35 @@
+[project]
+name = "solver-ledger"
+version = "0.1.0"
+description = "Reconciles CoW Protocol's public auction data with Ethereum settlement logs: Dagster, ClickHouse, dbt."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "clickhouse-connect>=0.8",
+    "dagster>=1.9",
+    "dagster-dbt>=0.25",
+    "dbt-clickhouse>=1.8",
+    "dbt-core>=1.9",
+    "requests>=2.32",
+]
+
+[project.scripts]
+solver-ledger = "solver_ledger.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "dagster-webserver>=1.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4"]

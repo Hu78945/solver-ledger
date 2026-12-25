@@ -1,0 +1,14 @@
+# ClickHouse on a non-default host port. Data lives in the container only: every table can be rebuilt from the cache.
+name: solver-ledger
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    ports: ["127.0.0.1:18123:8123"]
+    environment:
+      CLICKHOUSE_USER: ledger
+      CLICKHOUSE_PASSWORD: ledger # local throwaway database, bound to loopback
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "ledger", "--password", "ledger", "--query", "SELECT 1"]
+      interval: 2s
+      retries: 30

@@ -1,7 +1,7 @@
 UV ?= uv
 OFFLINE := SOLVER_LEDGER_OFFLINE=1 SOLVER_LEDGER_CACHE=fixtures SOLVER_LEDGER_BLOCKS=$(shell cat fixtures/range.txt 2>/dev/null)
 
-.PHONY: install up down lint test run run-fixture faults faults-fixture dagster clean
+.PHONY: install up down lint test run-fixture faults-fixture run faults dagster clean
 
 install:  ## .venv from the lockfile, Python 3.12
 	$(UV) sync --all-groups --locked

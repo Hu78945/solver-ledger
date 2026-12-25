@@ -35,16 +35,23 @@ order_counts as (
 -- unidentifiable) auction. Earlier trades are left out: partially fillable orders trade many times.
 elsewhere as (
     select
-        o.auction_id as auction_id,
-        o.ranking as ranking,
-        argMin(t.tx_hash, t.block_number) as tx,
-        min(t.block_number) as block,
-        argMin(t.auction_id, t.block_number) as other_auction_id
-    from orders as o
-    inner join w on w.auction_id = o.auction_id and w.ranking = o.ranking
-    inner join {{ ref('trades') }} as t on t.order_uid = o.order_uid
-    where t.block_number >= w.start_block and (t.auction_id is null or t.auction_id != o.auction_id)
-    group by o.auction_id, o.ranking
+        auction_id,
+        ranking,
+        first_trade.1 as tx,
+        first_trade.2 as block,
+        first_trade.3 as other_auction_id
+    from (
+        select
+            o.auction_id as auction_id,
+            o.ranking as ranking,
+            -- one tuple: argMin over a nullable column alone would skip NULLs and pair the hash with another row's auction
+            argMin((t.tx_hash, t.block_number, t.auction_id), (t.block_number, t.log_index)) as first_trade
+        from orders as o
+        inner join w on w.auction_id = o.auction_id and w.ranking = o.ranking
+        inner join {{ ref('trades') }} as t on t.order_uid = o.order_uid
+        where t.block_number >= w.start_block and (t.auction_id is null or t.auction_id != o.auction_id)
+        group by o.auction_id, o.ranking
+    )
 ),
 
 account_txs as (
@@ -73,12 +80,23 @@ cancelled as (
     select
         w.auction_id as auction_id,
         w.ranking as ranking,
+        uniqExact(t.hash) as attempts,
         argMin(t.hash, t.block_number) as tx,
         min(t.block_number) as block
     from w
     inner join account_txs as t on t.solver = w.solver
     where t.is_empty_self_transfer and t.block_number > w.deadline_block and t.block_number <= w.last_block
     group by w.auction_id, w.ranking
+),
+
+-- A solver can lose several solutions of one auction. Failed or cancelling transactions name the auction at best, never the
+-- solution, so they explain an outcome only when there are at least as many of them as unsettled solutions.
+unsettled as (
+    select w.auction_id as auction_id, w.solver as solver, count() as solutions
+    from w
+    left join settled as s on s.auction_id = w.auction_id and s.ranking = w.ranking
+    where s.tx is null
+    group by w.auction_id, w.solver
 )
 
 select
@@ -94,8 +112,8 @@ select
         s.tx is not null and s.block > w.deadline_block, 'settled_late',
         s.tx is not null, 'settled',
         w.last_block > w.max_block, 'unknown_range_ends',
-        r.tx is not null, 'reverted',
-        c.tx is not null, 'cancelled',
+        r.attempts >= u.solutions, 'reverted',
+        c.attempts >= u.solutions, 'cancelled',
         'unknown'
     ) as outcome,
     w.api_tx_hash as api_tx_hash,
@@ -116,4 +134,5 @@ left join order_counts as oc on oc.auction_id = w.auction_id and oc.ranking = w.
 left join settled as s on s.auction_id = w.auction_id and s.ranking = w.ranking
 left join reverted as r on r.auction_id = w.auction_id and r.solver = w.solver
 left join cancelled as c on c.auction_id = w.auction_id and c.ranking = w.ranking
+left join unsettled as u on u.auction_id = w.auction_id and u.solver = w.solver
 left join elsewhere as e on e.auction_id = w.auction_id and e.ranking = w.ranking

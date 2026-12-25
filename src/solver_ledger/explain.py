@@ -10,8 +10,8 @@ MEANING = {
     "cancelled": "Did not settle: consistent with a cancelled submission. No settlement was mined, and right after the "
     "deadline an account of this solver mined an empty transfer to itself, which is how a pending transaction is "
     "replaced. Whether it was this auction's submission cannot be proven from public data.",
-    "unknown": "Did not settle, reason unknown: no settlement, failed or cancelling transaction was mined. A "
-    "transaction that was never sent, or was sent privately and never included, leaves no public trace.",
+    "unknown": "Did not settle, reason unknown: no settlement was found, and no failed or cancelling transaction that can "
+    "be tied to it. A transaction that was never sent, or was sent privately and never included, leaves no public trace.",
     "unknown_range_ends": "Unknown: the recorded blocks end before the window after its deadline does.",
 }
 
@@ -46,6 +46,10 @@ def explain(auction_id: int) -> str:
         ):
             if s[tx]:
                 out.append(f"  {label}: {s[tx]} in block {s[block]} (deadline {s[block] - deadline:+d})")
+        if s["outcome"] == "unknown" and (s["reverted_tx"] or s["cancel_tx"]):
+            out.append(
+                "  this solver lost several solutions of this auction and the transaction cannot be tied to one of them"
+            )
         out.append(f"  API transaction hash: {s['api_tx_hash'] or 'none'}")
         if s["order_filled_tx"]:
             other = s["order_filled_auction_id"] or "an unidentified auction"

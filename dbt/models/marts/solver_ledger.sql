@@ -1,4 +1,5 @@
 -- One row per solver over the sampled auctions. Activity and observed costs only: this is not a reward calculation.
+-- unsettled_score_wei is not a loss: an order that fails in one auction is usually bid on, and scored, again in the next.
 with
 
 outcomes as (

@@ -32,7 +32,7 @@ def test_reloading_a_partition_drops_rows_that_disappeared(loaded):
 
 
 def test_outcomes_match_a_recount_from_the_recorded_files(loaded):
-    """Recount without SQL: a winning solution settled if a successful transaction with its order's trade carries the id."""
+    """Recount without SQL: a winning solution settled if its orders traded under its auction id."""
     trades = {}
     for part in ingest.parts():
         chain = ingest.chain_rows(part)
@@ -49,6 +49,8 @@ def test_outcomes_match_a_recount_from_the_recorded_files(loaded):
     actual = loaded.query("SELECT auction_id, ranking, settlement_tx IS NOT NULL FROM ledger_test.winning_solutions")
     assert {(a, r): bool(s) for a, r, s in actual.result_rows} == expected
     assert {True, False} == set(expected.values())
+    # an unsettled solution whose order never traded has NULL evidence, not '' or 0 from a join
+    assert loaded.command("SELECT count() FROM ledger_test.winning_solutions WHERE order_filled_tx = ''") == 0
 
 
 def test_a_log_range_cut_short_is_caught(loaded):
@@ -77,3 +79,22 @@ def test_explain_reports_evidence_and_admits_unknowns(loaded):
     assert "0 settlement(s) from any auction" in text
     assert "outcome: settled." in explain(14538066)
     assert "not in the recorded sample" in explain(1)
+
+
+def test_one_failed_transaction_does_not_explain_two_lost_solutions(loaded):
+    """14538102 #5 has a failed transaction. If #4 had been the same solver's, it could belong to either."""
+    where = "WHERE auction_id = 14538102 AND ranking = 4"
+    solver = loaded.query(f"SELECT solver FROM ledger_test_raw.solutions {where}").result_rows[0][0]
+    other = "(SELECT solver FROM ledger_test_raw.solutions WHERE auction_id = 14538102 AND ranking = 5)"
+    outcomes = "SELECT outcome FROM ledger_test.winning_solutions WHERE auction_id = 14538102 AND ranking IN (4, 5)"
+    update = "ALTER TABLE ledger_test_raw.solutions UPDATE solver = {} " + where
+    sync = {"mutations_sync": 2, "allow_nondeterministic_mutations": 1}
+    assert sorted(r[0] for r in loaded.query(outcomes).result_rows) == ["reverted", "unknown"]
+    try:
+        loaded.command(update.format(other), settings=sync)
+        dbt("run")
+        assert [r[0] for r in loaded.query(outcomes).result_rows] == ["unknown", "unknown"]
+        assert "cannot be tied to one of them" in explain(14538102)
+    finally:
+        loaded.command(update.format(f"'{solver}'"), settings=sync)
+        dbt("run")

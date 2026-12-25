@@ -64,8 +64,8 @@ The numbers come from `make run` and `make faults`; the queries are under [Repro
 | False alarms on clean data | 0 in 19 runs of all tests |
 
 **Read the first match with care.** The API builds its trade records from the same events, so a perfect match shows that
-neither pipeline lost or changed a trade. It is not independent proof of the amounts. The bid comparison is stronger: bids
-are recorded before the trade executes.
+neither pipeline lost or changed a trade. It is not independent proof of the amounts. The bid comparison says more: a
+bid is made before the trade executes. It still comes from the same API.
 
 ### Why did 313 winning solutions not settle?
 

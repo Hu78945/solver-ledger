@@ -1,0 +1,161 @@
+{
+  "partitions": [
+    26705400,
+    26705450,
+    26705500,
+    26705550,
+    26705600,
+    26705650,
+    26705700,
+    26705750,
+    26705800,
+    26705850,
+    26705900,
+    26705950,
+    26706000,
+    26706050,
+    26706100,
+    26706150,
+    26706200,
+    26706250
+  ],
+  "clean_runs": 19,
+  "false_alarms": {},
+  "faults": {
+    "missing_log_range": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_api_matches_chain",
+        "assert_logs_match_receipts",
+        "assert_settled_agrees_with_api"
+      ]
+    },
+    "missing_block_range": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_blocks_contiguous",
+        "assert_partitions_full",
+        "assert_settled_agrees_with_api"
+      ]
+    },
+    "duplicate_logs": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_logs_match_receipts",
+        "assert_logs_unique"
+      ]
+    },
+    "duplicate_auction": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_competitions_complete",
+        "assert_ledger_conserves",
+        "source_unique_raw_auctions_auction_id"
+      ]
+    },
+    "chain_amount_off_by_one": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_api_matches_chain"
+      ]
+    },
+    "api_wrong_decimals": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_api_matches_chain"
+      ]
+    },
+    "wrong_token_address": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_api_matches_chain"
+      ]
+    },
+    "foreign_contract": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "source_accepted_values_raw_trade_logs_contract__0x9008d19f58aabd9ed0d60971565aa8510560ab41"
+      ]
+    },
+    "stale_logs_after_reorg": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_logs_on_canonical_blocks"
+      ]
+    },
+    "replaced_block": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_blocks_contiguous"
+      ]
+    },
+    "missing_api_trades": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_api_matches_chain"
+      ]
+    },
+    "lost_api_settlement_link": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_settled_agrees_with_api"
+      ]
+    },
+    "wrong_api_settlement_link": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_auction_links_agree",
+        "assert_settled_agrees_with_api"
+      ]
+    },
+    "missing_losing_solution": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_competitions_complete"
+      ]
+    },
+    "missing_last_blocks": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_partitions_full"
+      ]
+    },
+    "price_wrong_decimals": {
+      "runs": 5,
+      "caught": 5,
+      "tests": [
+        "assert_prices_plausible"
+      ]
+    },
+    "same_amount_error_in_both_sources": {
+      "runs": 5,
+      "caught": 0,
+      "tests": []
+    },
+    "altered_score": {
+      "runs": 5,
+      "caught": 0,
+      "tests": []
+    },
+    "price_doubled": {
+      "runs": 5,
+      "caught": 0,
+      "tests": []
+    }
+  }
+}
